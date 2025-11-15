@@ -105,8 +105,8 @@ uv run python scraper/cli.py scrape \
 uv run python scraper/cli.py scrape --help
 ```
 
-#### Via MCP Server
-Add to your MCP client configuration (e.g., Claude Desktop):
+#### Via MCP Server (Local Development)
+Add to your MCP client configuration (e.g., Claude Desktop) for local stdio-based execution:
 
 ```json
 {
@@ -119,7 +119,10 @@ Add to your MCP client configuration (e.g., Claude Desktop):
         "run",
         "python",
         "scraper/server.py"
-      ]
+      ],
+      "env": {
+        "MCP_TRANSPORT": "stdio"
+      }
     }
   }
 }
@@ -127,10 +130,12 @@ Add to your MCP client configuration (e.g., Claude Desktop):
 
 Then use the `scrape_documentation` tool in Claude.
 
+**Note:** For Docker deployments, see [MCP Configuration for Docker Containers](#mcp-configuration-for-docker-containers) below.
+
 ### Reader Server
 
-#### Via MCP Server
-Add to your MCP client configuration:
+#### Via MCP Server (Local Development)
+Add to your MCP client configuration for local stdio-based execution:
 
 ```json
 {
@@ -143,7 +148,10 @@ Add to your MCP client configuration:
         "run",
         "python",
         "reader/server.py"
-      ]
+      ],
+      "env": {
+        "MCP_TRANSPORT": "stdio"
+      }
     }
   }
 }
@@ -158,39 +166,43 @@ Available MCP tools:
 
 ### MCP Configuration for Docker Containers
 
-If you're running the servers in Docker containers, configure your MCP client to connect via `docker exec`:
+The servers run with HTTP transport in Docker (using streamable-http protocol), making them accessible as network services.
 
-#### Scraper Server (Docker)
+#### Using Claude CLI (Recommended)
+
+After starting the Docker containers (`docker-compose up -d`), add the servers:
+
+```bash
+# Add scraper server
+claude mcp add --transport http docs-scraper http://localhost:6281/sse
+
+# Add reader server
+claude mcp add --transport http docs-reader http://localhost:6282/sse
+```
+
+#### Manual Configuration
+
+Alternatively, add to your MCP client configuration:
+
+**Scraper Server (Docker)**
 ```json
 {
   "mcpServers": {
     "docs-scraper": {
-      "command": "docker",
-      "args": [
-        "exec",
-        "-i",
-        "docs-scraper-mcp",
-        "python",
-        "scraper/server.py"
-      ]
+      "transport": "http",
+      "url": "http://localhost:6281/sse"
     }
   }
 }
 ```
 
-#### Reader Server (Docker)
+**Reader Server (Docker)**
 ```json
 {
   "mcpServers": {
     "docs-reader": {
-      "command": "docker",
-      "args": [
-        "exec",
-        "-i",
-        "docs-reader-mcp",
-        "python",
-        "reader/server.py"
-      ]
+      "transport": "http",
+      "url": "http://localhost:6282/sse"
     }
   }
 }
@@ -198,10 +210,10 @@ If you're running the servers in Docker containers, configure your MCP client to
 
 **Requirements:**
 - Docker containers must be running (`docker-compose up -d`)
-- Container names must match docker-compose.yml (`docs-scraper-mcp`, `docs-reader-mcp`)
+- Servers use streamable-http transport for HTTP access
 - Database is shared between containers via bind mount at `deploy/data/`
 
-**Note:** The `-i` flag enables interactive mode for stdio communication between the MCP client and the containerized server.
+**Note:** The servers auto-detect transport mode. They use streamable-http by default (for Docker), but you can force stdio mode by setting `MCP_TRANSPORT=stdio` environment variable.
 
 ## Configuration
 

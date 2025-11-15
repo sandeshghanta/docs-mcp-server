@@ -83,7 +83,17 @@ The documentation has been stored in the database and is now searchable using th
 
 def main() -> None:
     """Run the MCP server."""
-    mcp.run()
+    import os
+
+    # Use streamable-http transport for Docker/HTTP, stdio for local development
+    transport = os.getenv("MCP_TRANSPORT", "streamable-http")
+
+    if transport == "streamable-http":
+        # Streamable HTTP transport for HTTP access (Docker containers)
+        mcp.run(transport="streamable-http", host="0.0.0.0", port=6281)
+    else:
+        # stdio transport for local MCP clients
+        mcp.run(transport="stdio")
 
 
 if __name__ == "__main__":
