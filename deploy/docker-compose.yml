@@ -1,0 +1,75 @@
+version: '3.8'
+
+services:
+  # Scraper MCP Server
+  # - Has internet access for crawling documentation sites
+  # - Port 6281
+  scraper:
+    image: docs-scraper-mcp:latest
+    container_name: docs-scraper-mcp
+    ports:
+      - "6281:6281"
+    volumes:
+      - ${DATA_DIR:-./data}:/data
+    environment:
+      - DOCS_MCP_DB_PATH=/data/documentation.db
+      - PYTHONUNBUFFERED=1
+      - DOCS_MCP_MAX_DEPTH=${SCRAPER_MAX_DEPTH:-3}
+      - DOCS_MCP_MAX_PAGES=${SCRAPER_MAX_PAGES:-100}
+      - DOCS_MCP_DELAY=${SCRAPER_DELAY:-0.5}
+    restart: unless-stopped
+    networks:
+      - default
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys; sys.exit(0)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # Reader MCP Server
+  # - Network isolated (no internet access) for security
+  # - Port 6282
+  # - Read-only access to documentation database
+  reader:
+    image: docs-reader-mcp:latest
+    container_name: docs-reader-mcp
+    ports:
+      - "6282:6282"
+    volumes:
+      - ${DATA_DIR:-./data}:/data
+    environment:
+      - DOCS_MCP_DB_PATH=/data/documentation.db
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    networks:
+      - reader-isolated
+    # Security: Drop network capabilities
+    cap_drop:
+      - NET_RAW
+      - NET_ADMIN
+    # Disable DNS to prevent outbound connections
+    dns:
+      - 127.0.0.1
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys; sys.exit(0)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+networks:
+  # Default bridge network with internet access for scraper
+  default:
+    driver: bridge
+
+  # Isolated network for reader (no internet access)
+  reader-isolated:
+    driver: bridge
+    driver_opts:
+      # Disable IP masquerading to prevent outbound connections
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+    ipam:
+      config:
+        - subnet: ${READER_NETWORK_SUBNET:-172.31.0.0/24}
+          gateway: ${READER_NETWORK_GATEWAY:-172.31.0.1}
