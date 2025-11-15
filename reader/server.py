@@ -199,12 +199,12 @@ def main() -> None:
     """Run the MCP server."""
     import os
 
-    # Use streamable-http transport for Docker/HTTP, stdio for local development
-    transport = os.getenv("MCP_TRANSPORT", "streamable-http")
+    # Use HTTP transport for Docker/remote access, stdio for local development
+    transport = os.getenv("MCP_TRANSPORT", "http")
 
-    if transport == "streamable-http":
-        # Streamable HTTP transport for HTTP access (Docker containers)
-        mcp.run(transport="streamable-http", host="0.0.0.0", port=6282)
+    if transport == "http":
+        # HTTP transport for remote access (Docker containers)
+        mcp.run(transport="http", host="0.0.0.0", port=6282)
     else:
         # stdio transport for local MCP clients
         mcp.run(transport="stdio")

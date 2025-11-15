@@ -166,7 +166,7 @@ Available MCP tools:
 
 ### MCP Configuration for Docker Containers
 
-The servers run with HTTP transport in Docker (using streamable-http protocol), making them accessible as network services.
+The servers run with HTTP transport in Docker, making them accessible as network services.
 
 #### Using Claude CLI (Recommended)
 
@@ -174,10 +174,10 @@ After starting the Docker containers (`docker-compose up -d`), add the servers:
 
 ```bash
 # Add scraper server
-claude mcp add --transport http docs-scraper http://localhost:6281/sse
+claude mcp add --transport http docs-scraper http://localhost:6281/mcp
 
 # Add reader server
-claude mcp add --transport http docs-reader http://localhost:6282/sse
+claude mcp add --transport http docs-reader http://localhost:6282/mcp
 ```
 
 #### Manual Configuration
@@ -190,7 +190,7 @@ Alternatively, add to your MCP client configuration:
   "mcpServers": {
     "docs-scraper": {
       "transport": "http",
-      "url": "http://localhost:6281/sse"
+      "url": "http://localhost:6281/mcp"
     }
   }
 }
@@ -202,7 +202,7 @@ Alternatively, add to your MCP client configuration:
   "mcpServers": {
     "docs-reader": {
       "transport": "http",
-      "url": "http://localhost:6282/sse"
+      "url": "http://localhost:6282/mcp"
     }
   }
 }
@@ -210,10 +210,10 @@ Alternatively, add to your MCP client configuration:
 
 **Requirements:**
 - Docker containers must be running (`docker-compose up -d`)
-- Servers use streamable-http transport for HTTP access
+- Servers use HTTP transport for remote access
 - Database is shared between containers via bind mount at `deploy/data/`
 
-**Note:** The servers auto-detect transport mode. They use streamable-http by default (for Docker), but you can force stdio mode by setting `MCP_TRANSPORT=stdio` environment variable.
+**Note:** The servers auto-detect transport mode. They use HTTP by default (for Docker), but you can force stdio mode by setting `MCP_TRANSPORT=stdio` environment variable.
 
 ## Configuration
 
