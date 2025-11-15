@@ -1,6 +1,6 @@
 # Python Documentation MCP Servers
 
-Two Python-based MCP servers for documentation scraping and reading. Inspired by [docs-mcp-server](https://github.com/modelcontextprotocol/servers/tree/main/src/mcp-server-docs) but simplified for MVP.
+Two Python-based MCP servers for documentation scraping and reading. ~~Copied~~ Heavily inspired by [docs-mcp-server](https://github.com/arabold/docs-mcp-server).
 
 ## Overview
 
@@ -346,4 +346,4 @@ MIT
 
 ## Acknowledgments
 
-Inspired by the TypeScript [docs-mcp-server](https://github.com/modelcontextprotocol/servers/tree/main/src/mcp-server-docs) from Anthropic.
+~~Copied~~ Heavily inspired by [docs-mcp-server](https://github.com/arabold/docs-mcp-server).
