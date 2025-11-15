@@ -156,6 +156,53 @@ Available MCP tools:
 - `get_document` - Retrieve document by URL
 - `browse_library` - Browse all documents for a library
 
+### MCP Configuration for Docker Containers
+
+If you're running the servers in Docker containers, configure your MCP client to connect via `docker exec`:
+
+#### Scraper Server (Docker)
+```json
+{
+  "mcpServers": {
+    "docs-scraper": {
+      "command": "docker",
+      "args": [
+        "exec",
+        "-i",
+        "docs-scraper-mcp",
+        "python",
+        "scraper/server.py"
+      ]
+    }
+  }
+}
+```
+
+#### Reader Server (Docker)
+```json
+{
+  "mcpServers": {
+    "docs-reader": {
+      "command": "docker",
+      "args": [
+        "exec",
+        "-i",
+        "docs-reader-mcp",
+        "python",
+        "reader/server.py"
+      ]
+    }
+  }
+}
+```
+
+**Requirements:**
+- Docker containers must be running (`docker-compose up -d`)
+- Container names must match docker-compose.yml (`docs-scraper-mcp`, `docs-reader-mcp`)
+- Database is shared between containers via bind mount at `deploy/data/`
+
+**Note:** The `-i` flag enables interactive mode for stdio communication between the MCP client and the containerized server.
+
 ## Configuration
 
 Environment variables (optional):
